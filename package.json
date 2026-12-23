@@ -1,0 +1,96 @@
+{
+  "name": "mikrolit",
+  "description": "Zero-dependency syntax highlighter: 9 languages, 3 themes, ~6 kB gzipped, XSS-safe.",
+  "version": "1.0.0",
+  "author": "Mikael Vesavuori",
+  "license": "MIT",
+  "keywords": [
+    "syntax",
+    "highlight",
+    "highlighting",
+    "syntax-highlighting",
+    "highlighter",
+    "themeable",
+    "theming",
+    "themes",
+    "code",
+    "micro",
+    "shiki-alternative",
+    "zero-dependency"
+  ],
+  "main": "./lib/index.js",
+  "module": "./lib/index.mjs",
+  "types": "./lib/index.d.ts",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikaelvesavuori/mikrolit"
+  },
+  "bugs": {
+    "url": "https://github.com/mikaelvesavuori/mikrolit/issues"
+  },
+  "homepage": "https://github.com/mikaelvesavuori/mikrolit",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/index.d.mts",
+        "default": "./lib/index.mjs"
+      },
+      "require": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      }
+    },
+    "./languages/*": {
+      "import": {
+        "types": "./lib/languages/*.d.mts",
+        "default": "./lib/languages/*.mjs"
+      },
+      "require": {
+        "types": "./lib/languages/*.d.ts",
+        "default": "./lib/languages/*.js"
+      }
+    },
+    "./themes/*": {
+      "import": {
+        "types": "./lib/themes/*.d.mts",
+        "default": "./lib/themes/*.mjs"
+      },
+      "require": {
+        "types": "./lib/themes/*.d.ts",
+        "default": "./lib/themes/*.js"
+      }
+    }
+  },
+  "files": [
+    "/lib",
+    "!/lib/**/*.map"
+  ],
+  "scripts": {
+    "test": "npm run test:licenses && npm run test:types && npm run lint && npm run test:unit",
+    "test:types": "npx type-coverage --at-least 85 --strict --ignore-files \"tests/**/*.ts\" --ignore-files \"*.ts\" --ignore-files \"scripts/**/*.mjs\"",
+    "test:licenses": "npx license-compliance --direct --exclude '@biomejs/biome' --allow 'MIT;ISC;0BSD;BSD-2-Clause;BSD-3-Clause;Apache-2.0;Unlicense;CC0-1.0'",
+    "test:unit": "npx vitest run --coverage",
+    "test:watch": "npx vitest --watch",
+    "build": "npm run clean && tsup src/index.ts src/languages/*.ts src/themes/*.ts --format esm,cjs --dts --out-dir lib",
+    "clean": "rm -rf lib dist",
+    "size": "node scripts/size.mjs",
+    "lint": "npx @biomejs/biome check --write ./src ./tests",
+    "package": "npm pack",
+    "prepublishOnly": "npm run build",
+    "prepare": "husky",
+    "test:mikro": "node tests/mikro/twin.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2",
+    "@types/node": "latest",
+    "@vitest/coverage-v8": "5",
+    "esbuild": "^0.28.2",
+    "husky": "9",
+    "license-compliance": "latest",
+    "tsup": "9",
+    "type-coverage": "2",
+    "typescript": "5",
+    "vitest": "5"
+  }
+}

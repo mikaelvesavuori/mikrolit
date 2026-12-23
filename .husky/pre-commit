@@ -1,0 +1,2 @@
+#!/bin/sh
+npx tsc && npm test && npm run build && npm run lint

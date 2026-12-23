@@ -1,0 +1,11 @@
+node_modules/
+lib/
+dist/
+coverage/
+*.tgz
+.env
+.env.*
+.DS_Store
+test-*/
+build/
+.husky/_/

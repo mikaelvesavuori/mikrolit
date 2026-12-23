@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>mikrolit dual theme proof</title>
+    <style id="css"></style>
+    <style>
+      html { color-scheme: light dark; }
+      html[data-theme='dark'] { color-scheme: dark; }
+      body { margin: 2rem; background: light-dark(#f5f5f7, #16161c); }
+      pre.mikrolit { font-size: 14px; line-height: 1.6; padding: 1.25rem 1.5rem; border-radius: 8px; border: 1px solid light-dark(#d2d2d7, #2a2a32); }
+    </style>
+  </head>
+  <body>
+    <h1 style="font-family: system-ui; font-size: 20px; color: light-dark(#1d1d1f, #d8d5ce)">Dual theme — same HTML, flips with color-scheme</h1>
+    <div id="out"></div>
+    <script type="module">
+      import { highlight, generateCSS } from '../lib/index.mjs';
+      document.getElementById('css').textContent = generateCSS('moln-light', { dark: 'moln-dark' });
+      const code = '// the real one\nconst answer = 42;\nexport function ask(question = "everything") {\n  const re = /^a+$/u;\n  return `${question}: ${answer} @ ${new Date(0).toISOString()}`;\n}\n';
+      document.getElementById('out').innerHTML = highlight(code, {
+        lang: 'javascript',
+        style: 'class',
+        lineNumbers: true,
+        highlightLines: [2]
+      });
+    </script>
+  </body>
+</html>

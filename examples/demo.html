@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mikrolit — Syntax highlighting in kilobytes</title>
+    <meta
+      name="description"
+      content="Zero-dependency syntax highlighting for the web. 9 languages, 3 themes, one small function call."
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f5f7;
+        --paper: #ffffff;
+        --ink: #1d1d1f;
+        --muted: #6e6e73;
+        --faint: #86868b;
+        --line: #d2d2d7;
+        --line-strong: #a1a1a6;
+        --radius: 6px;
+        --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--bg);
+      }
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: InterVariable, Inter, -apple-system, system-ui, sans-serif;
+        font-feature-settings: "liga" 1, "calt" 1, "tnum" 1;
+        line-height: 1.35;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .shell {
+        width: min(calc(100% - 2rem), 1120px);
+        margin-inline: auto;
+      }
+
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(245, 245, 247, 0.86);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      }
+      .nav-shell {
+        display: flex;
+        min-height: 3.75rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .brand {
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .brand em {
+        font-style: normal;
+        color: var(--faint);
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 1.1rem;
+        font-size: 0.875rem;
+      }
+      .nav-links a:hover {
+        color: var(--faint);
+      }
+
+      .masthead {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 2rem;
+        padding: 2.5rem 0 1.25rem;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 1rem;
+      }
+      .masthead h1 {
+        margin: 0;
+        font-size: clamp(2.4rem, 7vw, 4rem);
+        font-weight: 720;
+        letter-spacing: -0.035em;
+        line-height: 0.98;
+      }
+      .masthead h1 span {
+        color: var(--muted);
+        font-weight: 450;
+      }
+      .install {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .install b {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      /* Demo panel */
+      .panel {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .panel-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.65rem 0.85rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .panel-title {
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem 0.75rem;
+      }
+      .controls label {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      select {
+        appearance: none;
+        font: inherit;
+        font-size: 0.82rem;
+        color: var(--ink);
+        background: var(--paper);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 0.35rem 1.6rem 0.35rem 0.55rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231d1d1f' stroke-width='1.4' fill='none'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.5rem center;
+      }
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .check {
+        accent-color: var(--ink);
+        width: 0.9rem;
+        height: 0.9rem;
+        margin: 0;
+      }
+      pre.mikrolit {
+        margin: 0;
+        padding: 1.1rem 1.25rem;
+        font-family: var(--mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        overflow-x: auto;
+      }
+
+      /* Theme grid */
+      .themes {
+        padding: 1.5rem 0 2.5rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .cell {
+        background: var(--paper);
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        border: 0;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: box-shadow 140ms ease;
+      }
+      .cell:hover {
+        box-shadow: inset 0 0 0 1px var(--line-strong);
+      }
+      .cell:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: -2px;
+      }
+      .cell[aria-pressed='true'] {
+        box-shadow: inset 0 0 0 2px var(--ink);
+      }
+      .cell[aria-pressed='true'] .caption span {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .cell + .cell {
+        border-left: 1px solid var(--line);
+      }
+      .cell pre.mikrolit {
+        font-size: 0.68rem;
+        line-height: 1.65;
+        padding: 0.8rem 0.85rem;
+        border: none;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        flex: 1;
+        pointer-events: none;
+      }
+      .caption {
+        padding: 0.5rem 0.85rem;
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .caption span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .caption em {
+        font-style: normal;
+        color: var(--faint);
+      }
+
+      .strip-label {
+        margin: 0;
+        color: var(--faint);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .strip-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        margin: 0 0 0.6rem;
+      }
+      .strip-hint {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        color: var(--muted);
+        text-align: right;
+      }
+      .strip-hint code {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 4px;
+        padding: 0 0.3em;
+        font-size: 1em;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0;
+        margin: 0.9rem 0 0;
+        padding: 0;
+        list-style: none;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+      .meta li {
+        padding: 0 1.1rem;
+      }
+      .meta li:first-child {
+        padding-left: 0;
+      }
+      .meta li + li {
+        border-left: 1px solid var(--line);
+      }
+      .meta b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 1.25rem 0 2rem;
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      footer a:hover {
+        color: var(--ink);
+      }
+      .foot-links a + a {
+        margin-left: 1rem;
+      }
+
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .cell + .cell {
+          border-left: none;
+          border-top: 1px solid var(--line);
+        }
+        .masthead {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.35rem;
+        }
+        .panel-bar {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.5rem;
+        }
+        .controls label {
+          font-size: 0.65rem;
+        }
+        footer {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell nav-shell">
+        <a class="brand" href="https://github.com/mikaelvesavuori/mikrolit">mikrolit <em>/ mikro</em></a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="https://github.com/mikaelvesavuori/mikrolit">Source</a>
+          <a href="https://www.npmjs.com/package/mikrolit">npm</a>
+          <a href="https://mikrosuite.com">MikroSuite</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="masthead">
+        <h1>Syntax highlighting,<br /><span>in kilobytes.</span></h1>
+        <p class="install">$ <b>npm install mikrolit</b></p>
+      </div>
+
+      <section aria-label="Live demo">
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="panel-title" id="file-name">index.html</span>
+            <div class="controls">
+              <label>
+                Language
+                <select id="lang"></select>
+              </label>
+              <label>
+                Theme
+                <select id="theme"></select>
+              </label>
+              <label><input class="check" type="checkbox" id="numbers" checked /> Lines</label>
+            </div>
+          </div>
+          <div id="out"></div>
+        </div>
+        <ul class="meta" aria-label="Specifications">
+          <li><b>6.5 kB</b> gzipped</li>
+          <li><b>9</b> languages</li>
+          <li><b>Themeable</b> built-in + custom</li>
+          <li><b>0</b> dependencies</li>
+          <li><b>MIT</b> license</li>
+        </ul>
+      </section>
+
+      <section class="themes" aria-label="Themable">
+        <div class="strip-row">
+          <p class="strip-label">Themable</p>
+          <p class="strip-hint">built-in, custom, or a dual <code>light-dark()</code> stylesheet that flips with <code>color-scheme</code> — click any theme to apply it</p>
+        </div>
+        <div class="grid" id="themes"></div>
+      </section>
+    </main>
+
+    <footer class="shell">
+      <span>© 2026 Mikael Vesavuori</span>
+      <span class="foot-links"><a href="https://github.com/mikaelvesavuori/mikrolit">Source</a> <a href="https://www.npmjs.com/package/mikrolit">npm</a> <a href="https://mikrosuite.com">MikroSuite</a></span>
+    </footer>
+
+    <script type="module">
+      import { highlight, listLanguages, listThemes } from '../lib/index.mjs';
+
+      const samples = {
+        javascript: 'const answer = 42;\n\nexport function ask(question = "everything") {\n  // the real one\n  const re = /^a+$/u;\n  return `${question}: ${answer} @ ${new Date(0).toISOString()}`;\n}\n',
+        typescript: 'interface Site {\n  readonly id: string;\n  name: string;\n  deploy(env: "prod" | "staging"): Promise<void>;\n}\n',
+        html: '<!doctype html>\n<html>\n  <head>\n    <style>\n      body { margin: 0; background: var(--bg, #fff); }\n    </style>\n  </head>\n  <body>\n    <script>\n      const els = document.querySelectorAll(".card");\n      els.forEach((el) => el.classList.add("ready"));\n    </scr' + 'ipt>\n  </body>\n</html>\n',
+        css: ':root {\n  --accent: #c9a86a;\n}\n\n@media (min-width: 960px) {\n  .card > a:hover {\n    color: var(--accent) !important;\n    transform: translateY(-2px);\n  }\n}\n',
+        json: '{\n  "name": "mikrolit",\n  "private": true,\n  "dependencies": {},\n  "replicas": 3,\n  "healthy": true\n}\n',
+        markdown: '# Release notes\n\nHighlights of the release:\n\n- `mikrolit` engine\n- **zero dependencies**\n- [learn more](https://mikrosuite.com)\n\n```js\nimport { highlight } from \'mikrolit\';\n```\n',
+        bash: '#!/bin/bash\nexport NODE_ENV=production\nif [ -f dist/index.mjs ]; then\n  echo "deploying $APP_NAME v$VERSION"\n  node dist/index.mjs --port "${PORT:-8080}"\nfi\n',
+        yaml: 'name: deploy\non:\n  push:\n    branches: [main]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm ci\n',
+        plaintext: 'Plain text is passed\nthrough untouched — escaped, never highlighted.\n'
+      };
+
+      const fileNames = {
+        javascript: 'example.js',
+        typescript: 'site.ts',
+        html: 'index.html',
+        css: 'styles.css',
+        json: 'package.json',
+        markdown: 'notes.md',
+        bash: 'deploy.sh',
+        yaml: 'deploy.yaml',
+        plaintext: 'notes.txt'
+      };
+
+      const langSel = document.getElementById('lang');
+      const themeSel = document.getElementById('theme');
+      const numbers = document.getElementById('numbers');
+      const out = document.getElementById('out');
+      const themesGrid = document.getElementById('themes');
+      const fileName = document.getElementById('file-name');
+
+      const displayNames = {
+        bash: 'Bash',
+        css: 'CSS',
+        html: 'HTML',
+        javascript: 'JavaScript',
+        json: 'JSON',
+        markdown: 'Markdown',
+        plaintext: 'Plain Text',
+        typescript: 'TypeScript',
+        yaml: 'YAML'
+      };
+
+      langSel.innerHTML = listLanguages()
+        .map((l) => `<option value="${l}">${displayNames[l] ?? l}</option>`)
+        .join('');
+      langSel.value = 'html';
+
+      themeSel.innerHTML = listThemes().map((t) => `<option value="${t}">${t}</option>`).join('');
+      themeSel.value = 'moln-light';
+
+      const render = () => {
+        const lang = langSel.value;
+        fileName.textContent = fileNames[lang] ?? 'example.txt';
+        out.innerHTML = highlight((samples[lang] ?? '').replace(/\n+$/, ''), {
+          lang,
+          theme: themeSel.value,
+          lineNumbers: numbers.checked,
+          highlightLines: [lang === 'html' ? 10 : 3]
+        });
+      };
+
+      const typeOf = {
+        nord: 'dark',
+        'moln-dark': 'dark',
+        'moln-light': 'light'
+      };
+
+      const themeSample = 'interface Site {\n  id: string;\n  name: string;\n}\n';
+      const cells = new Map();
+
+      const syncActiveTheme = () => {
+        for (const [theme, cell] of cells) cell.setAttribute('aria-pressed', String(theme === themeSel.value));
+      };
+
+      for (const theme of listThemes()) {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'cell';
+        cell.dataset.theme = theme;
+        cell.title = `Use ${theme}`;
+        cell.setAttribute('aria-pressed', 'false');
+        cell.innerHTML =
+          highlight(themeSample, { lang: 'typescript', theme }) +
+          `<span class="caption"><span>${theme}</span><em>${typeOf[theme] ?? 'dark'}</em></span>`;
+        cell.addEventListener('click', () => {
+          themeSel.value = theme;
+          render();
+          syncActiveTheme();
+        });
+        cells.set(theme, cell);
+        themesGrid.appendChild(cell);
+      }
+
+      langSel.addEventListener('change', render);
+      themeSel.addEventListener('change', () => {
+        render();
+        syncActiveTheme();
+      });
+      numbers.addEventListener('change', render);
+      render();
+      syncActiveTheme();
+    </script>
+  </body>
+</html>
