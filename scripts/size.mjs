@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
 const entries = [
-  ['mikrolit (all languages + themes)', 'src/index.ts'],
+  ['MikroLit (all languages + themes)', 'src/index.ts'],
   ['core only (engine, no builtins)', 'src/engine.ts']
 ];
 

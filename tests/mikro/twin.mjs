@@ -1,4 +1,4 @@
-// The mikro-vs-node twin runner for mikrolit.
+// The mikro-vs-node twin runner for MikroLit.
 //
 // Bundles the plain-JS driver (tests/mikro/driver.mjs, which imports
 // src/index.ts) with esbuild into one self-contained ESM file and executes it
@@ -77,7 +77,7 @@ writeFileSync(join(buildDir, 'node.txt'), node.stdout);
 writeFileSync(join(buildDir, 'mikro.txt'), mikro.stdout);
 
 if (node.stdout === mikro.stdout && node.status === 0 && mikro.status === 0) {
-  console.log('twin: ok (mikrolit ≡ node under mikro, all samples)');
+  console.log('twin: ok (MikroLit ≡ node under mikro, all samples)');
   process.exit(0);
 }
 

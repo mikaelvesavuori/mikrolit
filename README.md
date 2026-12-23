@@ -209,7 +209,7 @@ Highlighting a 5 kB source file takes ≈ 0.3 ms single-threaded (≈ 7 ms for 6
 
 ## Design notes
 
-- **Why not TextMate/WASM?** Those are excellent and huge. mikrolit covers the languages web console/builder tooling actually shows (JS/TS/HTML/CSS/JSON/MD/Bash/YAML) with a hand-tuned tokenizer, and the difference in output quality is negligible for that corpus.
+- **Why not TextMate/WASM?** Those are excellent and huge. MikroLit covers the languages web console/builder tooling actually shows (JS/TS/HTML/CSS/JSON/MD/Bash/YAML) with a hand-tuned tokenizer, and the difference in output quality is negligible for that corpus.
 - **Safety over cleverness.** Anything the rules don't match is emitted as raw text (escaped). The highlighter can under-style, never corrupt. Every token stream is content-preserving (`tokens.join('') === input`), enforced by property-style tests across all languages × a nasty-input corpus.
 - **Runs on the mikro runtime**, byte-identical to node (see `npm run test:mikro`). No lookbehind, no named groups, no `d`-flag dependency — the engine degrades gracefully on smaller regex profiles.
 - **`sideEffects: false`**, dual ESM/CJS builds, per-entry subpath exports (`mikrolit/languages/*`, `mikrolit/themes/*`) for minimal bundles.
@@ -228,7 +228,7 @@ npm run size       # report raw/gzip/brotli bundled sizes
 
 ## Mikro compatibility
 
-Beyond the node test suite, mikrolit is also bundled and run under **both node and the [mikro](https://github.com/mikaelvesavuori/mikro) runtime**, and the output of the two must match byte for byte, with node as the reference. Any difference fails the gate:
+Beyond the node test suite, MikroLit is also bundled and run under **both node and the [mikro](https://github.com/mikaelvesavuori/mikro) runtime**, and the output of the two must match byte for byte, with node as the reference. Any difference fails the gate:
 
 ```bash
 npm run test:mikro

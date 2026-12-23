@@ -32,7 +32,7 @@ jobs:
       - name: Test
         run: npm test
 
-  # The mikro conformance twin: the mikrolit bundle runs under both
+  # The mikro conformance twin: the MikroLit bundle runs under both
   # node and the mikro runtime and the transcripts must match byte-for-byte.
   # mikro is a private repo, so this job needs a fine-grained PAT with
   # contents:read on mikaelvesavuori/mikro saved as the MIKRO_TOKEN secret.

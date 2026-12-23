@@ -1,5 +1,5 @@
 /**
- * Shared types for mikrolit.
+ * Shared types for MikroLit.
  * @description Token types are flat, themeable scopes — deliberately close to what Shiki/TextMate
  * look like from the outside, but without any grammar/WASM baggage.
  */
